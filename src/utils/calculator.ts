@@ -304,9 +304,10 @@ export class EarningsCalculator {
   }
 
   workTenure(now: Date = new Date()): { years: number; months: number } {
+    // The stored YYYY-MM-DD date is parsed at midnight UTC.
     const start = new Date(this.settings.workStartDate);
-    let years = now.getFullYear() - start.getFullYear();
-    let months = now.getMonth() - start.getMonth();
+    let years = now.getFullYear() - start.getUTCFullYear();
+    let months = now.getMonth() - start.getUTCMonth();
     if (months < 0) {
       years--;
       months += 12;
