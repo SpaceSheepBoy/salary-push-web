@@ -589,12 +589,14 @@ export class EarningsCalculator {
       }
     }
 
-    const pastDaysEarned = pastWorkDays * this.dailyEarnings;
-    const isTodayWork = this.settings.workDays.includes(now.getDay() + 1);
-    const todayEarned = isTodayWork ? this.todayEarnings(now) : 0;
+    const dailyEarnings = this.workHoursPerDay > 0 ? this.dailyEarnings : 0;
+    const pastDaysEarned = pastWorkDays * dailyEarnings;
+    const todayEarned = this.todayEarnings(now);
     const totalEarned = pastDaysEarned + todayEarned;
-    const totalExpected = Math.max(1, totalWorkDaysInMonth * this.dailyEarnings);
-    const progressPercent = Math.min(100, Math.max(0, (totalEarned / totalExpected) * 100));
+    const totalExpected = totalWorkDaysInMonth * dailyEarnings;
+    const progressPercent = totalExpected > 0
+      ? Math.min(100, Math.max(0, (totalEarned / totalExpected) * 100))
+      : 0;
 
     return {
       pastDaysEarned,
