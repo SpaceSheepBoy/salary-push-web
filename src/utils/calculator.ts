@@ -157,6 +157,8 @@ export class EarningsCalculator {
   }
 
   secondsUntilEndOfWork(now: Date = new Date()): number {
+    if (!this.settings.workDays.includes(now.getDay() + 1) || this.workHoursPerDay <= 0) return 0;
+
     const end = new Date(now);
     end.setHours(this.settings.workEndHour, this.settings.workEndMinute, 0, 0);
     return Math.max(0, (end.getTime() - now.getTime()) / 1000);
