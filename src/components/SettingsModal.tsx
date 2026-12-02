@@ -281,7 +281,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
 
             <p className="text-[10px] text-grayteal leading-relaxed">
-              💡 公式：年薪 ÷ 全年实际出勤日 ({Math.round(calc.workingDaysPerYear)} 天)。您享受的带薪年假和法定假期越多，实际出勤日的日薪和时薪就越高！修改下方假期，金额实时联动更新。
+              {calc.workingDaysPerYear === 0
+                ? '请至少选择一个工作日来计算日薪和时薪。'
+                : `💡 公式：年薪 ÷ 全年实际出勤日 (${Math.round(calc.workingDaysPerYear)} 天)。您享受的带薪年假和法定假期越多，实际出勤日的日薪和时薪就越高！修改下方假期，金额实时联动更新。`}
             </p>
           </div>
 

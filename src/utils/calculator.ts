@@ -97,6 +97,8 @@ export class EarningsCalculator {
   get workingDaysPerYear(): number {
     const weeksPerYear = 365.25 / 7.0; // 52.1785
     const workDaysPerWeek = this.settings.workDays.length;
+    if (workDaysPerWeek === 0) return 0;
+
     const totalPotentialDays = weeksPerYear * workDaysPerWeek;
 
     let totalHolidays = Number(this.settings.annualPaidHolidays) + Number(this.settings.annualPublicHolidays);
@@ -111,11 +113,12 @@ export class EarningsCalculator {
   }
 
   get dailyEarnings(): number {
-    return (this.effectiveAnnualSalary / this.workingDaysPerYear) * this.exchangeRate;
+    return this.dailyEarningsSalaryCurrency * this.exchangeRate;
   }
 
   get dailyEarningsSalaryCurrency(): number {
-    return this.workingDaysPerYear > 0 ? this.effectiveAnnualSalary / this.workingDaysPerYear : 0;
+    const workingDays = this.workingDaysPerYear;
+    return workingDays > 0 ? this.effectiveAnnualSalary / workingDays : 0;
   }
 
   get hourlyEarnings(): number {
@@ -181,7 +184,7 @@ export class EarningsCalculator {
     const secondsWorked = this.secondsWorkedToday(now);
     const workingDays = this.workingDaysPerYear;
     const accumulatedFor = (monthlyAmount: number) => {
-      if (workHours <= 0) return 0;
+      if (workHours <= 0 || workingDays <= 0) return 0;
       const perSecond = (monthlyAmount * 12 / workingDays / workHours / 3600) * this.exchangeRate;
       return secondsWorked * perSecond;
     };
