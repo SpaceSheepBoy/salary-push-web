@@ -380,6 +380,10 @@ export class EarningsCalculator {
       });
     }
 
+    if (this.settings.workDays.length === 0) {
+      return { badgeName: '', countdownSeconds: null, startDateFormatted: '', dayStrips: strips };
+    }
+
     let foundOffset = -1;
     let restLength = 1;
 

@@ -308,7 +308,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
               </div>
 
               {restCountdown === null ? (
-                <div className="text-sm text-white">{l10n.noRestScheduled}</div>
+                <div className="text-sm text-white">
+                  {settings.workDays.length === 0 ? l10n.noWorkdaysScheduled : l10n.noRestScheduled}
+                </div>
               ) : restInfo.isRestingNow ? (
                 <div className="flex items-center gap-1.5 py-0.5">
                   <span className="text-xl">🏖️</span>
