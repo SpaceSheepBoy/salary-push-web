@@ -414,6 +414,15 @@ export class EarningsCalculator {
 
     const restStartDate = new Date(now);
     restStartDate.setDate(restStartDate.getDate() + foundOffset);
+    const targetDate = new Date(restStartDate);
+    targetDate.setHours(0, 0, 0, 0);
+    if (this.workHoursPerDay > 0) {
+      targetDate.setDate(targetDate.getDate() - 1);
+      targetDate.setHours(this.settings.workEndHour, this.settings.workEndMinute, 0, 0);
+    }
+    const countdownSeconds = Math.max(0, (targetDate.getTime() - now.getTime()) / 1000);
+    const isRestingNow = countdownSeconds === 0;
+
     const restDayOfWeek = restStartDate.getDay() + 1;
     const isWeekend = restDayOfWeek === 1 || restDayOfWeek === 7;
     const badgeName = isWeekend
@@ -423,7 +432,6 @@ export class EarningsCalculator {
     const month = restStartDate.getMonth() + 1;
     const day = restStartDate.getDate();
     let startDateFormatted = '';
-    const isRestingNow = foundOffset === 0;
 
     if (isRestingNow) {
       if (lang === 'zh') {
@@ -450,20 +458,6 @@ export class EarningsCalculator {
         startDateFormatted = `From ${month}/${day} · ${restLength} days`;
       }
     }
-
-    let targetDate = new Date(restStartDate);
-    if (foundOffset === 0) {
-      targetDate = now;
-    } else {
-      targetDate.setDate(targetDate.getDate() - 1);
-      targetDate.setHours(this.settings.workEndHour, this.settings.workEndMinute, 0, 0);
-      if (targetDate.getTime() < now.getTime()) {
-        targetDate = new Date(restStartDate);
-        targetDate.setHours(0, 0, 0, 0);
-      }
-    }
-
-    const countdownSeconds = Math.max(0, (targetDate.getTime() - now.getTime()) / 1000);
 
     return {
       badgeName,
