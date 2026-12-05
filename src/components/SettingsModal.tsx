@@ -98,12 +98,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const switchSalaryInputMode = (newMode: SalaryInputMode) => {
     if (newMode === settings.salaryInputMode) return;
     const currentAmount = settings.salaryAmount || 0;
-    let newAmount = currentAmount;
-    if (settings.salaryInputMode === 'monthly' && newMode === 'annual') {
-      newAmount = Math.round(currentAmount * 12);
-    } else if (settings.salaryInputMode === 'annual' && newMode === 'monthly') {
-      newAmount = Math.round(currentAmount / 12);
-    }
+    const currentCents = currentAmount * 100;
+    const convertedCents = newMode === 'annual' ? currentCents * 12 : currentCents / 12;
+    const newAmount = Math.round(convertedCents) / 100;
     onUpdate({
       ...settings,
       salaryInputMode: newMode,
