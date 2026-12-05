@@ -100,7 +100,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     const currentAmount = settings.salaryAmount || 0;
     const currentCents = currentAmount * 100;
     const convertedCents = newMode === 'annual' ? currentCents * 12 : currentCents / 12;
-    const newAmount = Math.round(convertedCents) / 100;
+    // Correct floating-point error when the result falls on a half-cent.
+    const newAmount = Math.round(convertedCents + convertedCents * Number.EPSILON) / 100;
     onUpdate({
       ...settings,
       salaryInputMode: newMode,
