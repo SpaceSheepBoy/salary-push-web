@@ -27,6 +27,11 @@ function cleanAmountInput(raw: string): string {
 }
 
 function parseAmount(input: string): number {
+  // Two or more period groups distinguish a whole amount from a decimal.
+  if (/^[1-9]\d{0,2}(\.\d{3}){2,}$/.test(input)) {
+    input = input.replace(/\./g, '');
+  }
+
   const lastComma = input.lastIndexOf(',');
   // Preserve comma-grouped whole amounts such as 2,500 and 1,234,567.
   const hasGroupedCommas = /^[1-9]\d{0,2}(,\d{3})+$/.test(input);
