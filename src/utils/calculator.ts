@@ -322,9 +322,11 @@ export class EarningsCalculator {
 
   yearsUntilRetirement(now: Date = new Date()): number {
     const birth = new Date(this.settings.birthday);
-    const retireYear = birth.getFullYear() + this.settings.retirementAge;
+    const retireYear = birth.getUTCFullYear() + this.settings.retirementAge;
+    // Keep the stored birthday's calendar date in the user's time zone.
     const retireDate = new Date(birth);
-    retireDate.setFullYear(retireYear);
+    retireDate.setFullYear(retireYear, birth.getUTCMonth(), birth.getUTCDate());
+    retireDate.setHours(0, 0, 0, 0);
     const diff = retireDate.getTime() - now.getTime();
     return Math.max(0, Math.round(diff / (365.25 * 24 * 3600 * 1000)));
   }
