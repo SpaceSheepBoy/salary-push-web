@@ -191,17 +191,26 @@ export class EarningsCalculator {
     const lang = this.settings.appLanguage;
 
     if (this.settings.countrySystem === 'china') {
-      const rate = this.settings.chinaHousingFundRate / 100;
-      const extra = this.settings.chinaIncludeSocialSecurity ? 0.1 : 0.0;
-      const totalMonthly = this.monthlySalary * (rate * 2.0 + extra);
+      const housingEnabled = this.settings.chinaHousingFundEnabled;
+      const socialEnabled = this.settings.chinaIncludeSocialSecurity;
+      const housingRate = housingEnabled ? this.settings.chinaHousingFundRate : 0;
+      const socialRate = socialEnabled ? 10 : 0;
+      const totalMonthly = this.monthlySalary * ((housingRate * 2 + socialRate) / 100);
       const monthlyDisp = totalMonthly * this.exchangeRate;
-      const title = this.settings.chinaIncludeSocialSecurity
-        ? (lang === 'zh' ? '公积金+社保' : 'Housing+Social')
-        : (lang === 'zh' ? '公积金' : 'Housing Fund');
+
+      let title = lang === 'zh' ? '公积金' : 'Housing Fund';
+      let rateText = housingEnabled ? `${housingRate}%×2` : '0%';
+      if (socialEnabled) {
+        title = housingEnabled
+          ? (lang === 'zh' ? '公积金+社保' : 'Housing+Social')
+          : (lang === 'zh' ? '社保' : 'Social Security');
+        rateText = housingEnabled ? `${rateText} + ${socialRate}%` : `${socialRate}%`;
+      }
+
       const fmtMonthly = formatCurrencyValue(monthlyDisp, curr, 0);
       const formula = lang === 'zh'
-        ? `月入 ${sym}${fmtMonthly} · ${this.settings.chinaHousingFundRate}%×2`
-        : `Monthly ${sym}${fmtMonthly} · ${this.settings.chinaHousingFundRate}%×2`;
+        ? `月入 ${sym}${fmtMonthly} · ${rateText}`
+        : `Monthly ${sym}${fmtMonthly} · ${rateText}`;
 
       return {
         title,
