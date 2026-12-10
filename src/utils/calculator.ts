@@ -425,6 +425,16 @@ export class EarningsCalculator {
 
     const restStartDate = new Date(now);
     restStartDate.setDate(restStartDate.getDate() + foundOffset);
+    if (foundOffset === 0) {
+      // Include earlier days in the current break.
+      const previousDay = new Date(restStartDate);
+      previousDay.setDate(previousDay.getDate() - 1);
+      while (!this.settings.workDays.includes(previousDay.getDay() + 1)) {
+        restStartDate.setTime(previousDay.getTime());
+        restLength++;
+        previousDay.setDate(previousDay.getDate() - 1);
+      }
+    }
     const targetDate = new Date(restStartDate);
     targetDate.setHours(0, 0, 0, 0);
     if (this.workHoursPerDay > 0) {
