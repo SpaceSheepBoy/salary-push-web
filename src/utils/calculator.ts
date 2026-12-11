@@ -320,13 +320,16 @@ export class EarningsCalculator {
   workTenure(now: Date = new Date()): { years: number; months: number } {
     // The stored YYYY-MM-DD date is parsed at midnight UTC.
     const start = new Date(this.settings.workStartDate);
-    let years = now.getFullYear() - start.getUTCFullYear();
-    let months = now.getMonth() - start.getUTCMonth();
-    if (months < 0) {
-      years--;
-      months += 12;
-    }
-    return { years: Math.max(0, years), months: Math.max(0, months) };
+    if (!Number.isFinite(start.getTime())) return { years: 0, months: 0 };
+
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    const lastDayOfMonth = new Date(year, month + 1, 0).getDate();
+    // In a shorter month, the anniversary is the last day of the month.
+    const anniversaryDay = Math.min(start.getUTCDate(), lastDayOfMonth);
+    const monthDifference = (year - start.getUTCFullYear()) * 12 + month - start.getUTCMonth();
+    const completedMonths = Math.max(0, monthDifference - (now.getDate() < anniversaryDay ? 1 : 0));
+    return { years: Math.floor(completedMonths / 12), months: completedMonths % 12 };
   }
 
   yearsUntilRetirement(now: Date = new Date()): number {
