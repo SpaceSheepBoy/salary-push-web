@@ -141,7 +141,7 @@ export class EarningsCalculator {
     const startMinutes = this.settings.workStartHour * 60 + this.settings.workStartMinute;
     const endMinutes = this.settings.workEndHour * 60 + this.settings.workEndMinute;
 
-    return currentMinutes >= startMinutes && currentMinutes <= endMinutes;
+    return currentMinutes >= startMinutes && currentMinutes < endMinutes;
   }
 
   secondsWorkedToday(now: Date = new Date()): number {
