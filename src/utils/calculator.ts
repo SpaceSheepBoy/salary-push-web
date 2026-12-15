@@ -118,7 +118,7 @@ export class EarningsCalculator {
 
   get dailyEarningsSalaryCurrency(): number {
     const workingDays = this.workingDaysPerYear;
-    return workingDays > 0 ? this.effectiveAnnualSalary / workingDays : 0;
+    return workingDays > 0 && this.workHoursPerDay > 0 ? this.effectiveAnnualSalary / workingDays : 0;
   }
 
   get hourlyEarnings(): number {
@@ -616,7 +616,7 @@ export class EarningsCalculator {
       }
     }
 
-    const dailyEarnings = this.workHoursPerDay > 0 ? this.dailyEarnings : 0;
+    const dailyEarnings = this.dailyEarnings;
     const pastDaysEarned = pastWorkDays * dailyEarnings;
     const todayEarned = this.todayEarnings(now);
     const totalEarned = pastDaysEarned + todayEarned;
