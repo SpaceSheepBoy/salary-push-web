@@ -133,60 +133,53 @@ export class EarningsCalculator {
     return this.hourlyEarnings / 3600;
   }
 
+  private workInterval(now: Date): { start: number; end: number } | null {
+    if (!this.settings.workDays.includes(now.getDay() + 1) || this.workHoursPerDay <= 0) return null;
+
+    const startDate = new Date(now);
+    const start = startDate.setHours(this.settings.workStartHour, this.settings.workStartMinute, 0, 0);
+    const endDate = new Date(now);
+    const end = endDate.setHours(this.settings.workEndHour, this.settings.workEndMinute, 0, 0);
+    return end > start ? { start, end } : null;
+  }
+
   isCurrentlyWorking(now: Date = new Date()): boolean {
-    const dayOfWeek = now.getDay() + 1; // 1=Sun, 2=Mon...
-    if (!this.settings.workDays.includes(dayOfWeek)) return false;
-
-    const currentMinutes = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
-    const startMinutes = this.settings.workStartHour * 60 + this.settings.workStartMinute;
-    const endMinutes = this.settings.workEndHour * 60 + this.settings.workEndMinute;
-
-    return currentMinutes >= startMinutes && currentMinutes < endMinutes;
+    const interval = this.workInterval(now);
+    return interval !== null && now.getTime() >= interval.start && now.getTime() < interval.end;
   }
 
   secondsWorkedToday(now: Date = new Date()): number {
-    const dayOfWeek = now.getDay() + 1;
-    if (!this.settings.workDays.includes(dayOfWeek)) return 0;
-
-    const start = new Date(now);
-    start.setHours(this.settings.workStartHour, this.settings.workStartMinute, 0, 0);
-
-    const end = new Date(now);
-    end.setHours(this.settings.workEndHour, this.settings.workEndMinute, 0, 0);
-
-    if (now.getTime() < start.getTime()) return 0;
-    const effectiveEnd = Math.min(now.getTime(), end.getTime());
-    return Math.max(0, (effectiveEnd - start.getTime()) / 1000);
+    const interval = this.workInterval(now);
+    if (!interval) return 0;
+    return Math.max(0, Math.min(now.getTime(), interval.end) - interval.start) / 1000;
   }
 
   secondsUntilEndOfWork(now: Date = new Date()): number {
-    if (!this.settings.workDays.includes(now.getDay() + 1) || this.workHoursPerDay <= 0) return 0;
-
-    const end = new Date(now);
-    end.setHours(this.settings.workEndHour, this.settings.workEndMinute, 0, 0);
-    return Math.max(0, (end.getTime() - now.getTime()) / 1000);
+    const interval = this.workInterval(now);
+    return interval ? Math.max(0, interval.end - now.getTime()) / 1000 : 0;
   }
 
   todayEarnings(now: Date = new Date()): number {
-    return this.secondsWorkedToday(now) * this.perSecondEarnings;
+    return this.dailyEarnings * this.dayProgress(now);
   }
 
   dayProgress(now: Date = new Date()): number {
-    const totalSeconds = this.workHoursPerDay * 3600;
-    if (totalSeconds <= 0) return 0;
-    return Math.min(1.0, this.secondsWorkedToday(now) / totalSeconds);
+    const interval = this.workInterval(now);
+    if (!interval) return 0;
+    // A clock change can shorten or lengthen the elapsed shift.
+    const elapsed = now.getTime() - interval.start;
+    return Math.min(1, Math.max(0, elapsed / (interval.end - interval.start)));
   }
 
   benefitSummary(now: Date = new Date()): BenefitSummary {
     const sym = getCurrencySymbol(this.settings.displayCurrency);
     const curr = this.settings.displayCurrency;
-    const workHours = this.workHoursPerDay;
-    const secondsWorked = this.secondsWorkedToday(now);
+    const progress = this.dayProgress(now);
     const workingDays = this.workingDaysPerYear;
     const accumulatedFor = (monthlyAmount: number) => {
-      if (workHours <= 0 || workingDays <= 0) return 0;
-      const perSecond = (monthlyAmount * 12 / workingDays / workHours / 3600) * this.exchangeRate;
-      return secondsWorked * perSecond;
+      if (workingDays <= 0) return 0;
+      const dailyAmount = (monthlyAmount * 12 / workingDays) * this.exchangeRate;
+      return dailyAmount * progress;
     };
     const lang = this.settings.appLanguage;
 
