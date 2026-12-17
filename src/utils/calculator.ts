@@ -485,7 +485,7 @@ export class EarningsCalculator {
     };
   }
 
-  paydayCountdown(now: Date = new Date()): { days: number; hours: number; isEndOfMonth: boolean; displayLabel: string } {
+  paydayCountdown(now: Date = new Date()): { days: number; hours: number; isEndOfMonth: boolean; targetDate: Date } {
     const rawDay = this.settings.paydayDay;
     const isEndOfMonth = !Number.isInteger(rawDay) || rawDay < 1 || rawDay > 30;
     const year = now.getFullYear();
@@ -509,7 +509,7 @@ export class EarningsCalculator {
       days,
       hours,
       isEndOfMonth,
-      displayLabel: isEndOfMonth ? '月底' : `${rawDay}号`,
+      targetDate: target,
     };
   }
 

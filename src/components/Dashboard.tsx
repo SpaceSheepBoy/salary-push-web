@@ -9,7 +9,6 @@ import {
   MOTIVATIONAL_QUOTES,
   formatTenureText,
   formatRetirementYearsText,
-  formatPaydayDayText,
   getEquivalenceName,
   getEquivalenceUnit,
 } from '../utils/constants';
@@ -556,7 +555,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <div className="text-[10px] text-grayteal flex items-center justify-between">
                 <span>{l10n.paydayCountdown}</span>
                 <span className="text-[9px] text-amberbadge">
-                  {payday.isEndOfMonth ? l10n.paydayEndOfMonth : formatPaydayDayText(settings.paydayDay, lang)}
+                  {payday.isEndOfMonth ? l10n.paydayEndOfMonth : payday.targetDate.toLocaleDateString(lang, { month: 'short', day: 'numeric' })}
                 </span>
               </div>
               <div className="text-xs font-bold text-white mt-0.5 flex items-center gap-1">

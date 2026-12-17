@@ -662,16 +662,6 @@ export function formatRetirementYearsText(years: number, lang: AppLanguage): str
   }
 }
 
-export function formatPaydayDayText(day: number, lang: AppLanguage): string {
-  switch (lang) {
-    case 'zh': return `每月 ${day} 号`;
-    case 'fr': return `Le ${day} du mois`;
-    case 'en': return `${day}th of month`;
-    case 'de': return `Am ${day}. d. Monats`;
-    case 'ja': return `毎月 ${day} 日`;
-  }
-}
-
 export const DEFAULT_SETTINGS: SalarySettings = {
   appLanguage: 'zh',
   countrySystem: 'china',
