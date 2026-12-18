@@ -672,7 +672,8 @@ export class EarningsCalculator {
     const count = unitPrice > 0 ? earnedToday / unitPrice : 0;
     const isGoal = Boolean(item.isGoal);
     const progressPercent = Math.min(100, count * 100);
-    const formattedPrice = formatCurrencyValue(unitPrice, this.settings.displayCurrency, item.prices.EUR % 1 !== 0 ? 2 : 0);
+    const decimals = Number.isInteger(unitPrice) ? 0 : 2;
+    const formattedPrice = formatCurrencyValue(unitPrice, this.settings.displayCurrency, decimals);
 
     return {
       item,
